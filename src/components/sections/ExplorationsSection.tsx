@@ -12,11 +12,11 @@ const YOUTUBE_ID_MOF = "ZvgQF30KD38";
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(m.matches);
+    const matcher = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(matcher.matches);
     onChange();
-    m.addEventListener?.("change", onChange);
-    return () => m.removeEventListener?.("change", onChange);
+    matcher.addEventListener?.("change", onChange);
+    return () => matcher.removeEventListener?.("change", onChange);
   }, []);
   return reduced;
 }
@@ -26,21 +26,28 @@ const ExplorationsSection: React.FC<ExplorationsSectionProps> = ({
   onNotifyClick,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [headerVisible, setHeaderVisible] = useState(false);
+
+  useEffect(() => {
+    setHeaderVisible(true);
+  }, []);
 
   const youtubeHref = `https://www.youtube.com/watch?v=${museumVideoId}`;
-  const youtubeThumb = `https://img.youtube.com/vi/${museumVideoId}/hqdefault.jpg`;
+  const youtubeThumbBase = `https://i.ytimg.com/vi/${museumVideoId}`;
+  const youtubeThumbLarge = `${youtubeThumbBase}/maxresdefault.jpg`;
+  const youtubeThumbFallback = `${youtubeThumbBase}/mqdefault.jpg`;
 
-  const onMediaKeyDown = (e: KeyboardEvent<HTMLAnchorElement>) => {
-    if (e.key === " " || e.key === "Spacebar") {
-      e.preventDefault();
-      (e.currentTarget as HTMLAnchorElement).click();
+  const onMediaKeyDown = (event: KeyboardEvent<HTMLAnchorElement>) => {
+    if (event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      event.currentTarget.click();
     }
   };
 
   return (
     <section id="explorations" className="explorations" aria-label="Explorations">
       <div className="explorations__inner">
-        <header className="explorations__header">
+        <header className={`explorations__header${headerVisible ? " is-visible" : ""}`}>
           <p className="explorations__eyebrow">Where obsession meets the unknown.</p>
           <h2 className="explorations__title">Explorations</h2>
         </header>
@@ -50,18 +57,34 @@ const ExplorationsSection: React.FC<ExplorationsSectionProps> = ({
           <article className="expl-card" aria-labelledby="mof-title">
             <div className="expl-card__body">
               <h3 id="mof-title" className="expl-card__title">Museum of Future</h3>
-              <p className="expl-card__copy">“A walk into tomorrow—where curiosity becomes architecture.”</p>
-              <p className="expl-card__copy">“We trace the blueprints of a world built by bold questions.”</p>
+              <p className="expl-card__copy">A walk into tomorrow - where curiosity becomes architecture.</p>
+              <p className="expl-card__copy">We trace the blueprints of a world built by bold questions.</p>
             </div>
             <a
               className={"expl-card__media" + (prefersReducedMotion ? " reduced-motion" : "")}
               href={youtubeHref}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Museum of Future — watch on YouTube"
+              aria-label="Museum of Future - watch on YouTube"
               onKeyDown={onMediaKeyDown}
             >
-              <img src={youtubeThumb} alt="Museum of Future — watch on YouTube" />
+              <picture>
+                <source srcSet={`${youtubeThumbBase}/hq720.jpg`} media="(min-width: 720px)" />
+                <source srcSet={youtubeThumbFallback} media="(max-width: 719px)" />
+                <img
+                  src={youtubeThumbLarge}
+                  srcSet={`${youtubeThumbLarge} 1280w, ${youtubeThumbFallback} 320w`}
+                  sizes="(min-width: 720px) 560px, 92vw"
+                  alt="Museum of Future - watch on YouTube"
+                  onError={(imageEvent) => {
+                    const target = imageEvent.currentTarget;
+                    if (target.dataset.fallbackApplied) return;
+                    target.dataset.fallbackApplied = "true";
+                    target.src = youtubeThumbFallback;
+                    target.srcset = `${youtubeThumbFallback} 320w`;
+                  }}
+                />
+              </picture>
               <span className="expl-card__play" aria-hidden="true">
                 <span className="expl-card__play-ring" />
                 <span className="expl-card__play-triangle" />
@@ -73,13 +96,13 @@ const ExplorationsSection: React.FC<ExplorationsSectionProps> = ({
           <article className="expl-card" aria-labelledby="ibs-title">
             <div className="expl-card__body">
               <h3 id="ibs-title" className="expl-card__title">Ice Breaker Ship</h3>
-              <p className="expl-card__copy">“Engines whisper under polar night; data carves pathways through ice.”</p>
-              <p className="expl-card__copy">“The experiment is set. The horizon waits.”</p>
+              <p className="expl-card__copy">Engines whisper under polar night; data carves pathways through ice.</p>
+              <p className="expl-card__copy">The experiment is set. The horizon waits.</p>
             </div>
             <div className="expl-card__media coming-soon" aria-live="polite">
-              <span className="coming-soon__label" aria-hidden="true">COMING SOON…</span>
+              <span className="coming-soon__label" aria-hidden="true">COMING SOON...</span>
               <span className="coming-soon__sub">
-                The drop is near…
+                The drop is near...
                 {" "}
                 <a
                   className="coming-soon__link"

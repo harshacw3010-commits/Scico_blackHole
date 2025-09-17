@@ -4,6 +4,7 @@ import AboutSection from "./components/sections/AboutSection";
 import ExplorationsSection from "./components/sections/ExplorationsSection";
 import TalksSection from "./components/sections/TalksSection";
 import CollaborationSection from "./components/sections/CollaborationSection";
+import JoinUs from "./components/JoinUs";
 import { useEffect, useState } from "react";
 import BallBounceIntro from "./components/intro/BallBounceIntro";
 
@@ -36,6 +37,7 @@ export default function App() {
         <ExplorationsSection />
         <TalksSection />
         <CollaborationSection />
+        <JoinUs onJoinClick={() => console.log('Join us clicked!')} />
       </div>
     </>
   );

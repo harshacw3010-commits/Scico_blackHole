@@ -31,13 +31,32 @@
   line-height: 1.1;
   letter-spacing: 0.02em;
   color: #ffffff;
-  text-shadow: 0 0 16px rgba(34, 211, 238, 0.35), 0 0 26px rgba(217, 70, 239, 0.22);
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+  position: relative;
+  display: inline-block;
+}
+.about-title::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(70, 230, 230, 0.8) 20%, rgba(70, 230, 230, 1) 50%, rgba(70, 230, 230, 0.8) 80%, transparent 100%);
+  transform: translateX(-50%);
+  transition: width 1200ms cubic-bezier(0.4, 0, 0.2, 1) 600ms;
+  box-shadow: 0 0 8px rgba(70, 230, 230, 0.4);
+}
+
+.about-heading.is-visible .about-title::after {
+  width: 120%;
 }
 
 /* No hover scaling for title to mirror Explorations */
 
 @media (prefers-reduced-motion: reduce) {
   .about-title { transition: none; }
+  .about-title::after { transition: none; width: 120%; }
 }
 
 .about-underline {
